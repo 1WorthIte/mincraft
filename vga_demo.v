@@ -408,7 +408,24 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
         wire mining_active;
 		reg world_dirty;
 
-		wire [4:0] recipe_select = SW[4:0];
+		reg [4:0] recipe_select;
+		wire [3:0] arrow_press;
+		
+		always @(posedge CLOCK_50) begin
+			if (!Resetn)
+				recipe_select <= 5'd0;
+			else if (crafting_mode) begin
+				if (arrow_press[0] && recipe_select >= 5'd9)
+					recipe_select <= recipe_select - 5'd9;
+				else if (arrow_press[1] && recipe_select <= 5'd8)
+					recipe_select <= recipe_select + 5'd9;
+				else if (arrow_press[2] && recipe_select > 5'd0)
+					recipe_select <= recipe_select - 5'd1;
+				else if (arrow_press[3] && recipe_select < 5'd17)
+					recipe_select <= recipe_select + 5'd1;
+			end
+		end
+				
 
 		wire [17:0] available_recipes;
 	  wire [44:0] slot_items;
@@ -563,6 +580,7 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
 		
 			.clk(CLOCK_50),
 			.resetn(Resetn),
+			.is_crafting(crafting_mode),
 			
 			.player_x(steve_x),
 			.player_y(steve_y),
@@ -572,7 +590,8 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
 			.left_down(left_arrow_down),
 			.right_down(right_arrow_down),
 			
-			.selection_index(selection_index)
+			.selection_index(selection_index),
+			.arrow_press(arrow_press)
 		
 		);
 		
@@ -677,6 +696,152 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
     wire [9:0] CRAFT_x;
     wire [8:0] CRAFT_y, CRAFT_color;
     wire CRAFT_write, CRAFT_busy;
+	 
+	 wire [9:0] CRAFT_icon_address;
+	 wire [4:0] CRAFT_icon_item;
+	 wire [9:0] HOT_icon_address;
+	 wire [4:0] HOT_icon_item;
+	 wire [8:0] shared_icon_color;
+	 
+	 wire [9:0] active_icon_address = crafting_mode ? CRAFT_icon_address : HOT_icon_address;
+	 wire [4:0] active_icon_item = crafting_mode ? CRAFT_icon_item : HOT_icon_item;
+	 
+	 wire [8:0] shared_pixels [1:23];
+	 
+	 object_mem LOG_ROM (active_icon_address, CLOCK_50, shared_pixels[1]);
+		defparam LOG_ROM.n = 9;
+		defparam LOG_ROM.Mn = 10;
+		defparam LOG_ROM.INIT_FILE = "./MIF/log.mif";
+		  
+	 object_mem DIRT_ROM (active_icon_address, CLOCK_50, shared_pixels[23]);
+		  defparam DIRT_ROM.n = 9;
+		  defparam DIRT_ROM.Mn = 10;
+		  defparam DIRT_ROM.INIT_FILE = "./MIF/dirt.mif";
+
+    object_mem PLANKS_ROM (active_icon_address, CLOCK_50, shared_pixels[2]);
+        defparam PLANKS_ROM.n = 9;
+        defparam PLANKS_ROM.Mn = 10;
+        defparam PLANKS_ROM.INIT_FILE = "./MIF/planks.mif";
+
+    object_mem STICK_ROM (active_icon_address, CLOCK_50, shared_pixels[3]);
+        defparam STICK_ROM.n = 9;
+        defparam STICK_ROM.Mn = 10;
+        defparam STICK_ROM.INIT_FILE = "./MIF/stick.mif";
+
+    object_mem COBBLE_ROM (active_icon_address, CLOCK_50, shared_pixels[4]);
+        defparam COBBLE_ROM.n = 9;
+        defparam COBBLE_ROM.Mn = 10;
+        defparam COBBLE_ROM.INIT_FILE = "./MIF/cobblestone.mif";
+
+    object_mem IRON_ROM (active_icon_address, CLOCK_50, shared_pixels[5]);
+        defparam IRON_ROM.n = 9;
+        defparam IRON_ROM.Mn = 10;
+        defparam IRON_ROM.INIT_FILE = "./MIF/ingot.mif";
+
+    object_mem DIAMOND_ROM (active_icon_address, CLOCK_50, shared_pixels[6]);
+        defparam DIAMOND_ROM.n = 9;
+        defparam DIAMOND_ROM.Mn = 10;
+        defparam DIAMOND_ROM.INIT_FILE = "./MIF/diamond.mif";
+
+
+    // wooden tools
+
+    object_mem WOOD_PICK_ROM (active_icon_address, CLOCK_50, shared_pixels[7]);
+        defparam WOOD_PICK_ROM.n = 9;
+        defparam WOOD_PICK_ROM.Mn = 10;
+        defparam WOOD_PICK_ROM.INIT_FILE = "./MIF/wooden-pick.mif";
+
+    object_mem WOOD_AXE_ROM (active_icon_address, CLOCK_50, shared_pixels[8]);
+        defparam WOOD_AXE_ROM.n = 9;
+        defparam WOOD_AXE_ROM.Mn = 10;
+        defparam WOOD_AXE_ROM.INIT_FILE = "./MIF/wooden-axe.mif";
+
+    object_mem WOOD_SHOVEL_ROM (active_icon_address, CLOCK_50, shared_pixels[9]);
+        defparam WOOD_SHOVEL_ROM.n = 9;
+        defparam WOOD_SHOVEL_ROM.Mn = 10;
+        defparam WOOD_SHOVEL_ROM.INIT_FILE = "./MIF/wooden-shovel.mif";
+
+    object_mem WOOD_SWORD_ROM (active_icon_address, CLOCK_50, shared_pixels[10]);
+        defparam WOOD_SWORD_ROM.n = 9;
+        defparam WOOD_SWORD_ROM.Mn = 10;
+        defparam WOOD_SWORD_ROM.INIT_FILE = "./MIF/wooden-sword.mif";
+
+
+    // stone tools
+
+    object_mem STONE_PICK_ROM (active_icon_address, CLOCK_50, shared_pixels[11]);
+        defparam STONE_PICK_ROM.n = 9;
+        defparam STONE_PICK_ROM.Mn = 10;
+        defparam STONE_PICK_ROM.INIT_FILE = "./MIF/stone-pick.mif";
+
+    object_mem STONE_AXE_ROM (active_icon_address, CLOCK_50, shared_pixels[12]);
+        defparam STONE_AXE_ROM.n = 9;
+        defparam STONE_AXE_ROM.Mn = 10;
+        defparam STONE_AXE_ROM.INIT_FILE = "./MIF/stone-axe.mif";
+
+    object_mem STONE_SHOVEL_ROM (active_icon_address, CLOCK_50, shared_pixels[13]);
+        defparam STONE_SHOVEL_ROM.n = 9;
+        defparam STONE_SHOVEL_ROM.Mn = 10;
+        defparam STONE_SHOVEL_ROM.INIT_FILE = "./MIF/stone-shovel.mif";
+
+    object_mem STONE_SWORD_ROM (active_icon_address, CLOCK_50, shared_pixels[14]);
+        defparam STONE_SWORD_ROM.n = 9;
+        defparam STONE_SWORD_ROM.Mn = 10;
+        defparam STONE_SWORD_ROM.INIT_FILE = "./MIF/stone-sword.mif";
+
+
+    // iron tools
+
+    object_mem IRON_PICK_ROM (active_icon_address, CLOCK_50, shared_pixels[15]);
+        defparam IRON_PICK_ROM.n = 9;
+        defparam IRON_PICK_ROM.Mn = 10;
+        defparam IRON_PICK_ROM.INIT_FILE = "./MIF/iron-pick.mif";
+
+    object_mem IRON_AXE_ROM (active_icon_address, CLOCK_50, shared_pixels[16]);
+        defparam IRON_AXE_ROM.n = 9;
+        defparam IRON_AXE_ROM.Mn = 10;
+        defparam IRON_AXE_ROM.INIT_FILE = "./MIF/iron-axe.mif";
+
+    object_mem IRON_SHOVEL_ROM (active_icon_address, CLOCK_50, shared_pixels[17]);
+        defparam IRON_SHOVEL_ROM.n = 9;
+        defparam IRON_SHOVEL_ROM.Mn = 10;
+        defparam IRON_SHOVEL_ROM.INIT_FILE = "./MIF/iron-shovel.mif";
+
+    object_mem IRON_SWORD_ROM (active_icon_address, CLOCK_50, shared_pixels[18]);
+        defparam IRON_SWORD_ROM.n = 9;
+        defparam IRON_SWORD_ROM.Mn = 10;
+        defparam IRON_SWORD_ROM.INIT_FILE = "./MIF/iron-sword.mif";
+
+
+    // diamond tools
+
+    object_mem DIAMOND_PICK_ROM (active_icon_address, CLOCK_50, shared_pixels[19]);
+        defparam DIAMOND_PICK_ROM.n = 9;
+        defparam DIAMOND_PICK_ROM.Mn = 10;
+        defparam DIAMOND_PICK_ROM.INIT_FILE = "./MIF/diamond-pick.mif";
+
+    object_mem DIAMOND_AXE_ROM (active_icon_address, CLOCK_50, shared_pixels[20]);
+        defparam DIAMOND_AXE_ROM.n = 9;
+        defparam DIAMOND_AXE_ROM.Mn = 10;
+        defparam DIAMOND_AXE_ROM.INIT_FILE = "./MIF/diamond-axe.mif";
+
+    object_mem DIAMOND_SHOVEL_ROM (active_icon_address, CLOCK_50, shared_pixels[21]);
+        defparam DIAMOND_SHOVEL_ROM.n = 9;
+        defparam DIAMOND_SHOVEL_ROM.Mn = 10;
+        defparam DIAMOND_SHOVEL_ROM.INIT_FILE = "./MIF/diamond-shovel.mif";
+
+    object_mem DIAMOND_SWORD_ROM (active_icon_address, CLOCK_50, shared_pixels[22]);
+        defparam DIAMOND_SWORD_ROM.n = 9;
+        defparam DIAMOND_SWORD_ROM.Mn = 10;
+        defparam DIAMOND_SWORD_ROM.INIT_FILE = "./MIF/diamond-sword.mif";
+		  
+	 reg [4:0] shared_delayed_item;
+	 
+	 always @(posedge CLOCK_50)
+		shared_delayed_item <= active_icon_item;
+		
+	 assign shared_icon_color = (shared_delayed_item >= 5'd1 && shared_delayed_item <= 5'd23) ? shared_pixels[shared_delayed_item] : 9'h000;
+	 
     reg crafting_drawn;
     reg [4:0] drawn_recipe;
     reg [17:0] drawn_available;
@@ -713,6 +878,7 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
         .start(CRAFT_start), .grant(crafting_mode), .busy(CRAFT_busy),
         .recipe_select(recipe_select), .available_recipes(available_recipes),
         .slot_items(slot_items), .slot_counts(slot_counts),
+		  .sprite_address(CRAFT_icon_address), .sprite_item(CRAFT_icon_item), .sprite_color(shared_icon_color),
         .VGA_x(CRAFT_x), .VGA_y(CRAFT_y),
         .VGA_color(CRAFT_color), .VGA_write(CRAFT_write)
     );
@@ -920,6 +1086,10 @@ module vga_demo(CLOCK_50, SW, KEY, LEDR, PS2_CLK, PS2_DAT, HEX5, HEX4, HEX3, HEX
 		.grant(hotbar_grant),
 		.slot_items(slot_items),
 		.selected_slot(held_slot),
+		
+		.sprite_address(HOT_icon_address),
+		.sprite_item(HOT_icon_item),
+		.sprite_color(shared_icon_color),
 		
 		.busy(HOT_busy),
 		

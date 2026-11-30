@@ -17,6 +17,10 @@ module crafting_ui (
     // Inventory
     input wire [44:0] slot_items,
     input wire [62:0] slot_counts,
+	 
+	 output wire [9:0] sprite_address,
+	 output wire [4:0] sprite_item,
+	 input wire [8:0] sprite_color,
 
     // VGA
     output wire [9:0] VGA_x,
@@ -321,7 +325,6 @@ module crafting_ui (
 
                     // Highlight selected recipe
                     if (slot_index == recipe_select &&
-                        available_recipes[slot_index] &&
                         (local_x < 3 || local_y < 3 ||
                          local_x >= RECIPE_SLOT-3 ||
                          local_y >= RECIPE_SLOT-3))
@@ -390,156 +393,12 @@ module crafting_ui (
 
     end
 
-    // TEXTURE MEMORIES
-
-    wire [9:0] sprite_address = {icon_y, icon_x};
-
-    wire [8:0] dirt_color, log_color, planks_color, stick_color;
-    wire [8:0] cobble_color, iron_color, diamond_color;
-
-    wire [8:0] wooden_pick_color, wooden_axe_color;
-    wire [8:0] wooden_shovel_color, wooden_sword_color;
-
-    wire [8:0] stone_pick_color, stone_axe_color;
-    wire [8:0] stone_shovel_color, stone_sword_color;
-
-    wire [8:0] iron_pick_color, iron_axe_color;
-    wire [8:0] iron_shovel_color, iron_sword_color;
-
-    wire [8:0] diamond_pick_color, diamond_axe_color;
-    wire [8:0] diamond_shovel_color, diamond_sword_color;
-
-
-    // materials
-
-    object_mem LOG_ROM (sprite_address, clk, log_color);
-        defparam LOG_ROM.n = 9;
-        defparam LOG_ROM.Mn = 10;
-        defparam LOG_ROM.INIT_FILE = "./MIF/log.mif";
-		  
-	 object_mem DIRT_ROM (sprite_address, clk, dirt_color);
-		  defparam DIRT_ROM.n = 9;
-		  defparam DIRT_ROM.Mn = 10;
-		  defparam DIRT_ROM.INIT_FILE = "./MIF/dirt.mif";
-
-    object_mem PLANKS_ROM (sprite_address, clk, planks_color);
-        defparam PLANKS_ROM.n = 9;
-        defparam PLANKS_ROM.Mn = 10;
-        defparam PLANKS_ROM.INIT_FILE = "./MIF/planks.mif";
-
-    object_mem STICK_ROM (sprite_address, clk, stick_color);
-        defparam STICK_ROM.n = 9;
-        defparam STICK_ROM.Mn = 10;
-        defparam STICK_ROM.INIT_FILE = "./MIF/stick.mif";
-
-    object_mem COBBLE_ROM (sprite_address, clk, cobble_color);
-        defparam COBBLE_ROM.n = 9;
-        defparam COBBLE_ROM.Mn = 10;
-        defparam COBBLE_ROM.INIT_FILE = "./MIF/cobblestone.mif";
-
-    object_mem IRON_ROM (sprite_address, clk, iron_color);
-        defparam IRON_ROM.n = 9;
-        defparam IRON_ROM.Mn = 10;
-        defparam IRON_ROM.INIT_FILE = "./MIF/iron-ore.mif";
-
-    object_mem DIAMOND_ROM (sprite_address, clk, diamond_color);
-        defparam DIAMOND_ROM.n = 9;
-        defparam DIAMOND_ROM.Mn = 10;
-        defparam DIAMOND_ROM.INIT_FILE = "./MIF/diamond-ore.mif";
-
-
-    // wooden tools
-
-    object_mem WOOD_PICK_ROM (sprite_address, clk, wooden_pick_color);
-        defparam WOOD_PICK_ROM.n = 9;
-        defparam WOOD_PICK_ROM.Mn = 10;
-        defparam WOOD_PICK_ROM.INIT_FILE = "./MIF/wooden-pick.mif";
-
-    object_mem WOOD_AXE_ROM (sprite_address, clk, wooden_axe_color);
-        defparam WOOD_AXE_ROM.n = 9;
-        defparam WOOD_AXE_ROM.Mn = 10;
-        defparam WOOD_AXE_ROM.INIT_FILE = "./MIF/wooden-axe.mif";
-
-    object_mem WOOD_SHOVEL_ROM (sprite_address, clk, wooden_shovel_color);
-        defparam WOOD_SHOVEL_ROM.n = 9;
-        defparam WOOD_SHOVEL_ROM.Mn = 10;
-        defparam WOOD_SHOVEL_ROM.INIT_FILE = "./MIF/wooden-shovel.mif";
-
-    object_mem WOOD_SWORD_ROM (sprite_address, clk, wooden_sword_color);
-        defparam WOOD_SWORD_ROM.n = 9;
-        defparam WOOD_SWORD_ROM.Mn = 10;
-        defparam WOOD_SWORD_ROM.INIT_FILE = "./MIF/wooden-sword.mif";
-
-
-    // stone tools
-
-    object_mem STONE_PICK_ROM (sprite_address, clk, stone_pick_color);
-        defparam STONE_PICK_ROM.n = 9;
-        defparam STONE_PICK_ROM.Mn = 10;
-        defparam STONE_PICK_ROM.INIT_FILE = "./MIF/stone-pick.mif";
-
-    object_mem STONE_AXE_ROM (sprite_address, clk, stone_axe_color);
-        defparam STONE_AXE_ROM.n = 9;
-        defparam STONE_AXE_ROM.Mn = 10;
-        defparam STONE_AXE_ROM.INIT_FILE = "./MIF/stone-axe.mif";
-
-    object_mem STONE_SHOVEL_ROM (sprite_address, clk, stone_shovel_color);
-        defparam STONE_SHOVEL_ROM.n = 9;
-        defparam STONE_SHOVEL_ROM.Mn = 10;
-        defparam STONE_SHOVEL_ROM.INIT_FILE = "./MIF/stone-shovel.mif";
-
-    object_mem STONE_SWORD_ROM (sprite_address, clk, stone_sword_color);
-        defparam STONE_SWORD_ROM.n = 9;
-        defparam STONE_SWORD_ROM.Mn = 10;
-        defparam STONE_SWORD_ROM.INIT_FILE = "./MIF/stone-sword.mif";
-
-
-    // iron tools
-
-    object_mem IRON_PICK_ROM (sprite_address, clk, iron_pick_color);
-        defparam IRON_PICK_ROM.n = 9;
-        defparam IRON_PICK_ROM.Mn = 10;
-        defparam IRON_PICK_ROM.INIT_FILE = "./MIF/iron-pick.mif";
-
-    object_mem IRON_AXE_ROM (sprite_address, clk, iron_axe_color);
-        defparam IRON_AXE_ROM.n = 9;
-        defparam IRON_AXE_ROM.Mn = 10;
-        defparam IRON_AXE_ROM.INIT_FILE = "./MIF/iron-axe.mif";
-
-    object_mem IRON_SHOVEL_ROM (sprite_address, clk, iron_shovel_color);
-        defparam IRON_SHOVEL_ROM.n = 9;
-        defparam IRON_SHOVEL_ROM.Mn = 10;
-        defparam IRON_SHOVEL_ROM.INIT_FILE = "./MIF/iron-shovel.mif";
-
-    object_mem IRON_SWORD_ROM (sprite_address, clk, iron_sword_color);
-        defparam IRON_SWORD_ROM.n = 9;
-        defparam IRON_SWORD_ROM.Mn = 10;
-        defparam IRON_SWORD_ROM.INIT_FILE = "./MIF/iron-sword.mif";
-
-
-    // diamond tools
-
-    object_mem DIAMOND_PICK_ROM (sprite_address, clk, diamond_pick_color);
-        defparam DIAMOND_PICK_ROM.n = 9;
-        defparam DIAMOND_PICK_ROM.Mn = 10;
-        defparam DIAMOND_PICK_ROM.INIT_FILE = "./MIF/diamond-pick.mif";
-
-    object_mem DIAMOND_AXE_ROM (sprite_address, clk, diamond_axe_color);
-        defparam DIAMOND_AXE_ROM.n = 9;
-        defparam DIAMOND_AXE_ROM.Mn = 10;
-        defparam DIAMOND_AXE_ROM.INIT_FILE = "./MIF/diamond-axe.mif";
-
-    object_mem DIAMOND_SHOVEL_ROM (sprite_address, clk, diamond_shovel_color);
-        defparam DIAMOND_SHOVEL_ROM.n = 9;
-        defparam DIAMOND_SHOVEL_ROM.Mn = 10;
-        defparam DIAMOND_SHOVEL_ROM.INIT_FILE = "./MIF/diamond-shovel.mif";
-
-    object_mem DIAMOND_SWORD_ROM (sprite_address, clk, diamond_sword_color);
-        defparam DIAMOND_SWORD_ROM.n = 9;
-        defparam DIAMOND_SWORD_ROM.Mn = 10;
-        defparam DIAMOND_SWORD_ROM.INIT_FILE = "./MIF/diamond-sword.mif";
-
-
+		
+	 // send texture requests to shared ROMs
+	 
+	 assign sprite_address = {icon_y, icon_x};
+	 assign sprite_item = current_item;
+	 
     // SYNCHRONOUS ROM OUTPUT PIPELINE
 
     reg [9:0] delayed_x;
@@ -572,48 +431,6 @@ module crafting_ui (
         end
     end
 
-
-    // SELECT TEXTURE BASED ON ITEM ID
-
-    reg [8:0] sprite_color;
-
-    always @(*) begin
-
-        case (delayed_item)
-
-            5'd1:  sprite_color = log_color;
-            5'd2:  sprite_color = planks_color;
-            5'd3:  sprite_color = stick_color;
-            5'd4:  sprite_color = cobble_color;
-            5'd5:  sprite_color = iron_color;
-            5'd6:  sprite_color = diamond_color;
-
-            5'd7:  sprite_color = wooden_pick_color;
-            5'd8:  sprite_color = wooden_axe_color;
-            5'd9:  sprite_color = wooden_shovel_color;
-            5'd10: sprite_color = wooden_sword_color;
-
-            5'd11: sprite_color = stone_pick_color;
-            5'd12: sprite_color = stone_axe_color;
-            5'd13: sprite_color = stone_shovel_color;
-            5'd14: sprite_color = stone_sword_color;
-
-            5'd15: sprite_color = iron_pick_color;
-            5'd16: sprite_color = iron_axe_color;
-            5'd17: sprite_color = iron_shovel_color;
-            5'd18: sprite_color = iron_sword_color;
-
-            5'd19: sprite_color = diamond_pick_color;
-            5'd20: sprite_color = diamond_axe_color;
-            5'd21: sprite_color = diamond_shovel_color;
-            5'd22: sprite_color = diamond_sword_color;
-				5'd23: sprite_color = dirt_color;
-
-            default: sprite_color = SLOT_COLOR;
-
-        endcase
-    end
-
     // VGA OUTPUTS
 
     assign VGA_x = delayed_x;
@@ -621,7 +438,7 @@ module crafting_ui (
 
     assign VGA_color = (delayed_icon &&
 	 !((delayed_item == 5'd3 ||
-	 (delayed_item >= 5'd7 && delayed_item <= 5'd22)) &&
+	 (delayed_item >= 5'd5 && delayed_item <= 5'd22)) &&
 	 sprite_color == 9'h1FF)) ? sprite_color : delayed_base_color;
 
     assign VGA_write = delayed_write;

@@ -1,10 +1,12 @@
 module selection_control (
 
 	input wire clk, resetn,
+	input wire is_crafting,
 	input wire [9:0] player_x,
 	input wire [8:0] player_y,
 	input wire up_down, down_down, left_down, right_down,
-	output reg [3:0] selection_index
+	output reg [3:0] selection_index,
+	output wire [3:0] arrow_press
 
 );
 
@@ -27,7 +29,7 @@ module selection_control (
 	
 	reg [3:0] arrows_previous;
 	wire [3:0] arrows_down = {right_down, left_down, down_down, up_down};
-	wire [3:0] arrow_press = arrows_down & ~arrows_previous;
+	assign arrow_press = arrows_down & ~arrows_previous;
 	
 	always @(*) begin
 		base_col = cursor_col;
@@ -113,9 +115,11 @@ module selection_control (
 			arrows_previous <= 4'b0000;
 		end
 		else begin 
-			cursor_col <= next_col;
-			cursor_row <= next_row;
 			arrows_previous <= arrows_down;
+			if (!is_crafting) begin
+				cursor_col <= next_col;
+				cursor_row <= next_row;
+			end
 		end
 	end
 endmodule

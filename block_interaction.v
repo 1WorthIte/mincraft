@@ -80,7 +80,7 @@ module block_interaction (
 	
 	wire break_complete = mining_tick && can_collect && (next_progress >= {1'b0, required_progress});
 	
-	wire place_complete = enable && target_valid && place_pressed && (target_block == 4'd0) && has_neighbor && (place_block != 4'd0);
+	wire place_complete = enable && target_valid && place_pressed && (target_block == 4'd0) && has_neighbor && (place_block != 4'd0) && (place_block != 4'd8) && (place_block != 4'd9);
 	
 	assign write_enable = break_complete || place_complete;
 	

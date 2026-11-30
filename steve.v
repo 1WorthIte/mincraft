@@ -123,6 +123,8 @@ module steve (Resetn, Clock, go, step, scancode, key_up, VGA_x, VGA_y, VGA_color
         defparam UXC.n = 5;
     upDn_count UYC (6'd0, Clock, Resetn, Lyc, Eyc, 1'b1, YC); // sprite row counter
         defparam UYC.n = 6;
+		  
+	 reg next;
 
     // position and pose register: changes only in state A (init) or E (update)
     always @(posedge Clock)
@@ -133,6 +135,7 @@ module steve (Resetn, Clock, go, step, scancode, key_up, VGA_x, VGA_y, VGA_color
 				Y <= Y_INIT;
 				rise <= 6'd0;
 				hang <= 4'd0;
+				next <= 2'd0;
         end
 		  else if (update && phys) begin
 				if (rise != 0) begin
@@ -152,14 +155,14 @@ module steve (Resetn, Clock, go, step, scancode, key_up, VGA_x, VGA_y, VGA_color
                 pose <= FRONT;
             else if (scancode == KEY_A) begin
                 face_left <= 1'b1;                              // look left
-                pose <= (pose == WALK1) ? WALK2 : WALK1;        // alternate walk frames
+					 pose <= (pose == WALK1) ? SIDE : (pose == SIDE) ? WALK2 : WALK1;        // alternate walk frames
                 if (X >= STEP && !side_blocked) begin
 						X <= X - STEP;                   // move left, stop at edge
 	   			 end
             end
             else if (scancode == KEY_D) begin
                 face_left <= 1'b0;                              // look right
-                pose <= (pose == WALK1) ? WALK2 : WALK1;
+					 pose <= (pose == WALK1) ? SIDE : (pose == SIDE) ? WALK2 : WALK1;        // alternate walk frames
                 if (X <= 10'd640 - 10'd32 - STEP  && !side_blocked) begin
 						X <= X + STEP; 	
 					 end 					              // move right, stop at edge
